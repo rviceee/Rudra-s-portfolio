@@ -202,6 +202,7 @@ h1{font-size:clamp(50px,6.6vw,104px)}
 #dock,#dock a{touch-action:manipulation;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;user-select:none}
 #dock{z-index:250;isolation:isolate}#dock a{position:relative;z-index:1}#dock a svg,#dock a span{pointer-events:none}
 @media(min-width:861px){#gl{grid-template-columns:repeat(2,1fr)}}
+.reel .vid{transform:translateZ(0);transform-style:flat;isolation:isolate}
 </style>
 </head>
 <body>
@@ -226,7 +227,7 @@ h1{font-size:clamp(50px,6.6vw,104px)}
     <div class="cta"><a class="btn p" href="#long">View work</a><a class="btn" href="https://wa.me/919002781777" target="_blank" rel="noopener">WhatsApp me</a></div>
   </div>
   <div class="mw"><div class="reel" id="mark">
-    <div class="vid" id="vid"><video id="iv" src="rudra-showreel-v6.mp4" muted loop playsinline preload="metadata"></video><span class="vtag">Intro · 0:40</span><span class="vchip" id="vchip">▶ Tap for sound</span></div>
+    <div class="vid" id="vid"><video id="iv" src="rudra-showreel-v6.mp4" muted loop playsinline webkit-playsinline preload="auto"></video><span class="vtag">Intro · 0:40</span><span class="vchip" id="vchip">▶ Tap for sound</span></div>
     
   </div><span class="tilt">Tilt your phone</span></div>
 </div></header>
@@ -365,11 +366,14 @@ if(fine&&!calm){
 $('#cp').onclick=()=>{try{navigator.clipboard.writeText('rudrasvlog@gmail.com')}catch(e){}say('Email copied')};
 // about: video + scroll-filled text
 const iv=$('#iv'),vid=$('#vid'),vchip=$('#vchip');
-if(iv){iv.addEventListener('error',()=>{iv.style.display='none'});
- const save=navigator.connection&&navigator.connection.saveData;if(save)vchip.textContent='▶ Play intro';
- let inView=false;new IntersectionObserver(([e])=>{inView=e.isIntersecting;if(e.isIntersecting&&!save&&!iv.controls)iv.play().catch(()=>{});else if(!e.isIntersecting)iv.pause()},{threshold:.35}).observe(iv);
- iv.addEventListener('error',()=>{iv.style.display='none';vchip.style.display='none'},{once:true});
- vid.onclick=()=>{if(iv.controls)return;iv.muted=false;iv.currentTime=0;iv.controls=true;iv.play().catch(()=>{});vchip.classList.add('off')}}
+if(iv){
+  iv.muted=true;
+  const tryPlay=()=>iv.play().catch(()=>{vchip.textContent='▶ Tap to play'});
+  iv.addEventListener('error',()=>{console.error('Video failed:',iv.error);vchip.textContent='Video file not found'});
+  iv.addEventListener('loadeddata',tryPlay);
+  new IntersectionObserver(([e])=>{e.isIntersecting?tryPlay():iv.pause()},{threshold:.2}).observe(iv);
+  vid.onclick=()=>{iv.muted=false;iv.currentTime=0;iv.controls=true;iv.play().catch(()=>{});vchip.classList.add('off')}
+}
 // mobile experience
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const dock=$('#dock');
