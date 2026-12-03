@@ -342,11 +342,14 @@ const W=[
 ['Short','YouTube Short','Watch','https://youtube.com/shorts/AgnwgJnt1kA','AgnwgJnt1kA'],
 ['AI · Talking face','Talking Face 01','Watch','https://www.instagram.com/reel/Db2-ew0lal8/'],
 ['AI · Talking face','Talking Face 02','Watch','https://www.instagram.com/reel/DaPdHres5c6/'],
-['Reel','Reel 01','Watch','https://www.instagram.com/reel/DbNtnGIjtso/'],
-['Reel','Reel 02','Watch','https://www.instagram.com/reel/Da5U5n8AIjF/']];
+['Reel','Reel 01','Watch','https://drive.google.com/file/d/1DTWHQxzGVgwwgzEt9KRRF3FqUz1pVdMv/view?t=1.0902000000178813'],
+['Reel','Reel 02','Watch','https://drive.google.com/file/d/1ShKHpHE9RWpo_d_qXM2KIUqTV9_UueVh/view?t=0.816']];
 W.forEach(([c,t,l,u,id],i)=>{const a=document.createElement('a');a.className='card rv';a.href=u;a.target='_blank';a.rel='noopener';a.style.setProperty('--d',(i%3)*90+'ms');a.style.setProperty('--i',i);
- const rid=id?'':u.split('/reel/')[1].replace('/','');id?a.dataset.yt=id:a.dataset.ig=rid;
- a.innerHTML=`<div class="th">${id?'<img alt="'+t+'" loading="lazy">':'<div class="ig">REEL</div><img class="tm" alt="'+t+'" src="'+(TH[rid]||'thumbs/'+rid+'.jpg')+'" onerror="this.remove()">'}<span class="pl"></span><span class="gl"></span></div><div class="cm"><div><div class="tg">${c}</div><h3>${t}</h3></div><span class="go">${l} ↗</span></div>`;
+ const did=!id&&u.includes('drive.google.com')?u.split('/d/')[1].split('/')[0]:'';
+ const rid=!id&&!did?u.split('/reel/')[1].replace('/',''):'';
+ if(id)a.dataset.yt=id;else if(did)a.dataset.drive=did;else a.dataset.ig=rid;
+ const thSrc=did?`https://drive.google.com/thumbnail?id=${did}&sz=w800`:(TH[rid]||'thumbs/'+rid+'.jpg');
+ a.innerHTML=`<div class="th">${id?'<img alt="'+t+'" loading="lazy">':'<div class="ig">REEL</div><img class="tm" alt="'+t+'" src="'+thSrc+'" onerror="this.remove()">'}<span class="pl"></span><span class="gl"></span></div><div class="cm"><div><div class="tg">${c}</div><h3>${t}</h3></div><span class="go">${l} ↗</span></div>`;
  if(id)yt(id,a.querySelector('img'));(i<4?$('#gl'):$('#gs')).appendChild(a)});
 // reveal
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1,rootMargin:'0px 0px -6% 0px'});
@@ -417,7 +420,7 @@ const lb=$('#lb'),fr=lb.querySelector('.fr'),ext=lb.querySelector('.ext');
 const closeLB=()=>{lb.classList.remove('on');setTimeout(()=>{if(!lb.classList.contains('on'))fr.innerHTML=''},500)};
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-yt],[data-ig],[data-drive]');
- if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();const u=a.href||a.dataset.u,ig=a.dataset.ig,dr=a.dataset.drive;fr.className='fr'+(/shorts/.test(u)||ig?' v':'')+(dr?' d':'');
+ if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();const u=a.href||a.dataset.u,ig=a.dataset.ig,dr=a.dataset.drive,isV=/shorts/.test(u)||ig||(dr&&a.closest('#gs'));fr.className='fr'+(isV?' v':'')+(dr&&!isV?' d':'');
   fr.innerHTML=`<iframe src="${dr?'https://drive.google.com/file/d/'+dr+'/preview':ig?'https://www.instagram.com/reel/'+ig+'/embed':'https://www.youtube-nocookie.com/embed/'+a.dataset.yt+'?autoplay=1&rel=0'}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   if(a.dataset.mp4){const fb=fr.innerHTML,v=document.createElement('video');v.src=a.dataset.mp4;v.controls=true;v.autoplay=true;v.playsInline=true;v.style.cssText='width:100%;height:100%;background:#000;display:block';v.onerror=()=>{fr.innerHTML=fb};fr.innerHTML='';fr.appendChild(v);const pr=v.play();pr&&pr.catch&&pr.catch(()=>{})}
   ext.href=u;ext.textContent=dr?'Open on Drive ↗':ig?'Open on Instagram ↗':'Open on YouTube ↗';lb.classList.add('on')}
